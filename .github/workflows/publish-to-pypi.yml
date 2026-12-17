@@ -12,7 +12,8 @@ jobs:
       name: pypi
       url: https://pypi.org/project/arcade_sql_customers
     permissions:
-      id-token: write
+      contents: read
+      id-token: write # mandatory for PyPI trusted publishing
     steps:
     - name: Check out
       uses: actions/checkout@v4
@@ -22,16 +23,16 @@ jobs:
       with:
         python-version: '3.12'
 
-    - name: Install dependencies
+    - name: Install build
       run: |
         python -m pip install --upgrade pip
-        pip install build twine
+        pip install build
 
     - name: Build package
       run: python -m build
 
+    # Trusted publishing (OIDC): no PyPI token. The project's trusted publisher
+    # on pypi.org must name ArcadeAI/arcade-sql-agent-tutorial,
+    # publish-to-pypi.yml and the `pypi` environment.
     - name: Publish to PyPI
-      env:
-        TWINE_USERNAME: "__token__"
-        TWINE_PASSWORD: ${{ secrets.PYPI_TOKEN }}
-      run: twine upload dist/*
+      uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
